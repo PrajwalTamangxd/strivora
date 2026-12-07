@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "779641383630",
+    "project_id": "strivora-11578",
+    "storage_bucket": "strivora-11578.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:779641383630:android:091319957415fa6d07fe9f",
+        "android_client_info": {
+          "package_name": "com.example.strivora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_e2HmV0jGj4xCRY7RksyEmXwM6L29pAc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
