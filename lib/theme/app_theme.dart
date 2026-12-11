@@ -2,68 +2,92 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  AppColors._();
-
-  static const background = Color(0xFF08090B);
-  static const surface = Color(0xFF111316);
-  static const surfaceHigh = Color(0xFF191C20);
-  static const border = Color(0xFF23272D);
-
-  static const lime = Color(0xFFC6F432);
-  static const limeTint = Color(0xFF1C2309);
-  static const purple = Color(0xFFA78BFA);
-  static const coral = Color(0xFFFF7A59);
-
-  static const textPrimary = Colors.white;
-  static const textSecondary = Color(0xFF9AA0A9);
-  static const hint = Color(0xFF5C626B);
-  static const error = Color(0xFFFF5A5F);
-  static const errorTint = Color(0xFF2A1214);
-}
-
-class AppText {
-  AppText._();
-
-  static TextStyle display(double size, {Color color = AppColors.textPrimary}) {
-    return GoogleFonts.barlowCondensed(
-      fontSize: size,
-      fontWeight: FontWeight.w700,
-      height: 1.05,
-      color: color,
-    );
-  }
-
-  static TextStyle label({Color color = AppColors.textSecondary}) {
-    return GoogleFonts.manrope(
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.4,
-      color: color,
-    );
-  }
+  static const bg = Color(0xFF0A0C0B);
+  static const surface = Color(0xFF111413);
+  static const border = Color(0xFF222826);
+  static const lime = Color(0xFFC8FF2E);
+  static const onLime = Color(0xFF0A0C0B);
+  static const textPrimary = Color(0xFFF4F6F2);
+  static const textMuted = Color(0xFF8A918D);
+  static const error = Color(0xFFFF6B5E);
 }
 
 class AppTheme {
-  AppTheme._();
+  static TextStyle display(double size, {Color color = AppColors.textPrimary}) =>
+      GoogleFonts.barlowCondensed(
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        height: 1.0,
+        color: color,
+      );
 
   static ThemeData get dark {
     final base = ThemeData.dark(useMaterial3: true);
+    final textTheme = GoogleFonts.manropeTextTheme(base.textTheme).apply(
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+    );
+
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: c, width: w),
+    );
+
     return base.copyWith(
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.bg,
+      textTheme: textTheme,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.lime,
-        onPrimary: Colors.black,
+        onPrimary: AppColors.onLime,
         surface: AppColors.surface,
         error: AppColors.error,
       ),
-      textTheme: GoogleFonts.manropeTextTheme(base.textTheme).apply(
-        bodyColor: AppColors.textPrimary,
-        displayColor: AppColors.textPrimary,
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+        prefixIconColor: AppColors.textMuted,
+        suffixIconColor: AppColors.textMuted,
+        errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
+        border: border(AppColors.border),
+        enabledBorder: border(AppColors.border),
+        focusedBorder: border(AppColors.lime, 1.5),
+        errorBorder: border(AppColors.error),
+        focusedErrorBorder: border(AppColors.error, 1.5),
       ),
-      snackBarTheme: const SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.surfaceHigh,
-        contentTextStyle: TextStyle(color: Colors.white),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.lime,
+          foregroundColor: AppColors.onLime,
+          disabledBackgroundColor: AppColors.lime.withValues(alpha: 0.7),
+          disabledForegroundColor: AppColors.onLime,
+          minimumSize: const Size.fromHeight(56),
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle:
+          GoogleFonts.manrope(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.textPrimary,
+          minimumSize: const Size.fromHeight(56),
+          side: const BorderSide(color: AppColors.border),
+          backgroundColor: AppColors.surface,
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle:
+          GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.lime,
+          textStyle:
+          GoogleFonts.manrope(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

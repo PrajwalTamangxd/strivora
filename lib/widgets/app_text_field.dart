@@ -1,31 +1,34 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/palette.dart';
 
+/// Reusable text field in the Strivora dark + lime style.
+/// Uses only Palette and Fonts from theme/palette.dart.
+/// Set [isPassword] to get a built-in show/hide toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
-    required this.label,
-    required this.hint,
-    required this.icon,
-    required this.controller,
-    this.validator,
+    required this.hintText,
+    this.controller,
+    this.focusNode,
+    this.icon,
     this.isPassword = false,
-    this.keyboardType = TextInputType.text,
-    this.textInputAction = TextInputAction.next,
-    this.onSubmitted,
+    this.keyboardType,
+    this.textInputAction,
+    this.validator,
+    this.onFieldSubmitted,
     this.autofillHints,
   });
 
-  final String label;
-  final String hint;
-  final IconData icon;
-  final TextEditingController controller;
-  final String? Function(String?)? validator;
+  final String hintText;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final IconData? icon;
   final bool isPassword;
-  final TextInputType keyboardType;
-  final TextInputAction textInputAction;
-  final void Function(String)? onSubmitted;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final String? Function(String?)? validator;
+  final void Function(String)? onFieldSubmitted;
   final Iterable<String>? autofillHints;
 
   @override
@@ -35,7 +38,7 @@ class AppTextField extends StatefulWidget {
 class _AppTextFieldState extends State<AppTextField> {
   bool _obscure = true;
 
-  OutlineInputBorder _border(Color color, {double width = 1}) {
+  OutlineInputBorder _border(Color color, [double width = 1]) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: color, width: width),
@@ -44,57 +47,48 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.label.toUpperCase(), style: AppText.label()),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: widget.controller,
-          obscureText: widget.isPassword && _obscure,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          onFieldSubmitted: widget.onSubmitted,
-          validator: widget.validator,
-          autofillHints: widget.autofillHints,
-          cursorColor: AppColors.lime,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: const TextStyle(
-              color: AppColors.hint,
-              fontWeight: FontWeight.w500,
-            ),
-            prefixIcon: Icon(widget.icon, size: 20, color: AppColors.textSecondary),
-            suffixIcon: widget.isPassword
-                ? IconButton(
-              tooltip: _obscure ? 'Show password' : 'Hide password',
-              onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(
-                _obscure
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
-            )
-                : null,
-            filled: true,
-            fillColor: AppColors.surface,
-            contentPadding:
-            const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-            border: _border(AppColors.border),
-            enabledBorder: _border(AppColors.border),
-            focusedBorder: _border(AppColors.lime, width: 1.5),
-            errorBorder: _border(AppColors.error),
-            focusedErrorBorder: _border(AppColors.error, width: 1.5),
-            errorStyle: const TextStyle(
-              color: AppColors.error,
-              fontWeight: FontWeight.w600,
-            ),
+    return TextFormField(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      obscureText: widget.isPassword && _obscure,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      validator: widget.validator,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      autofillHints: widget.autofillHints,
+      style: Fonts.body(14, weight: FontWeight.w500),
+      cursorColor: Palette.lime,
+      decoration: InputDecoration(
+        hintText: widget.hintText,
+        hintStyle:
+        Fonts.body(14, color: Palette.muted, weight: FontWeight.w500),
+        filled: true,
+        fillColor: Palette.surface,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        prefixIcon: widget.icon == null
+            ? null
+            : Icon(widget.icon, color: Palette.muted),
+        suffixIcon: widget.isPassword
+            ? IconButton(
+          tooltip: _obscure ? 'Show password' : 'Hide password',
+          icon: Icon(
+            _obscure
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            color: Palette.muted,
           ),
-        ),
-      ],
+          onPressed: () => setState(() => _obscure = !_obscure),
+        )
+            : null,
+        errorStyle:
+        Fonts.body(12, color: Palette.coral, weight: FontWeight.w600),
+        border: _border(Palette.border),
+        enabledBorder: _border(Palette.border),
+        focusedBorder: _border(Palette.lime, 1.5),
+        errorBorder: _border(Palette.coral),
+        focusedErrorBorder: _border(Palette.coral, 1.5),
+      ),
     );
   }
 }
