@@ -141,6 +141,7 @@ class UserViewModel extends ChangeNotifier {
 
     try {
       await _userRepo.logOut();
+      _user = null;
       setUserID(null);
       return true;
     } on Exception catch (e) {
@@ -158,6 +159,7 @@ class UserViewModel extends ChangeNotifier {
 
     try {
       await _userRepo.editProfile(id, model);
+      _user = model;
       return true;
     } on Exception catch (e) {
       setErrror(_readable(e));

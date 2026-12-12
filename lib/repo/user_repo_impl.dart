@@ -17,7 +17,13 @@ class UserRepoImpl implements UserRepo {
   // edit profile
   @override
   Future<void> editProfile(String id, UserModel model) {
-    return firestore.collection("users").doc(id).update(model.toMap());
+    return firestore.collection("users").doc(id).set({
+      'name': model.name,
+      'heightCm': model.heightCm,
+      'weightKg': model.weightKg,
+      'calorieGoal': model.calorieGoal,
+      'weeklyGoal': model.weeklyGoal,
+    }, SetOptions(merge: true));
   }
 
   // delete profile
@@ -48,7 +54,7 @@ class UserRepoImpl implements UserRepo {
       throw Exception("User not found");
     }
 
-    return UserModel.fromMap(data);
+    return UserModel.fromMap({...data, 'id': id});
   }
 
   // get all users

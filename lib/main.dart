@@ -7,6 +7,10 @@ import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'theme/palette.dart';
 
+import 'package:provider/provider.dart';
+import 'repo/user_repo_impl.dart';
+import 'viewmodel/user_view_model.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -17,7 +21,12 @@ Future<void> main() async {
   await FirebaseAuth.instance.signOut();
 
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-  runApp(const StrivoraApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => UserViewModel(userRepo: UserRepoImpl()),
+      child: const StrivoraApp(),
+    ),
+  );
 }
 
 class StrivoraApp extends StatelessWidget {

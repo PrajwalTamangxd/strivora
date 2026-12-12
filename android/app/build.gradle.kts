@@ -9,7 +9,11 @@ plugins {
 
 android {
     namespace = "com.example.strivora"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

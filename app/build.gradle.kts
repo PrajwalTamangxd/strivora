@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.strivora"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minor = 1
+        }
     }
 
     defaultConfig {

@@ -1,9 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/palette.dart';
 import 'home_screen.dart';
-import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -34,7 +33,7 @@ class _MainShellState extends State<MainShell> {
           _ComingSoon(title: 'Workouts', icon: Icons.fitness_center_rounded),
           _ComingSoon(title: 'AI coach', icon: Icons.auto_awesome_rounded),
           _ComingSoon(title: 'Ranking', icon: Icons.emoji_events_rounded),
-          _ProfileTab(),
+          ProfileScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -130,59 +129,10 @@ class _ComingSoon extends StatelessWidget {
             const SizedBox(height: 14),
             Text(title, style: Fonts.display(32)),
             const SizedBox(height: 4),
-            Text('Coming soon',
-                style: Fonts.body(13,
-                    color: Palette.muted, weight: FontWeight.w500)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab();
-
-  Future<void> _logout(BuildContext context) async {
-    await FirebaseAuth.instance.signOut();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-          (_) => false,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final email = FirebaseAuth.instance.currentUser?.email ?? '';
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Profile', style: Fonts.display(34)),
-            const SizedBox(height: 6),
-            Text(email,
-                style: Fonts.body(13,
-                    color: Palette.muted, weight: FontWeight.w500)),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: OutlinedButton(
-                onPressed: () => _logout(context),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Palette.surface,
-                  side: const BorderSide(color: Palette.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text('Log out',
-                    style: Fonts.body(14, weight: FontWeight.w800)),
-              ),
+            Text(
+              'Coming soon',
+              style: Fonts.body(13,
+                  color: Palette.muted, weight: FontWeight.w500),
             ),
           ],
         ),
