@@ -19,6 +19,7 @@ class UserRepoImpl implements UserRepo {
   Future<void> editProfile(String id, UserModel model) {
     return firestore.collection("users").doc(id).set({
       'name': model.name,
+      'photoUrl': model.photoUrl,
       'heightCm': model.heightCm,
       'weightKg': model.weightKg,
       'calorieGoal': model.calorieGoal,
@@ -51,7 +52,14 @@ class UserRepoImpl implements UserRepo {
     final data = user.data();
 
     if (data == null) {
-      throw Exception("User not found");
+      final firebaseUser = auth.currentUser;
+      final defaultUser = UserModel(
+        id: id,
+        name: firebaseUser?.displayName ?? firebaseUser?.email?.split('@').first ?? 'Athlete',
+        email: firebaseUser?.email ?? '',
+      );
+      await firestore.collection("users").doc(id).set(defaultUser.toMap(), SetOptions(merge: true));
+      return defaultUser;
     }
 
     return UserModel.fromMap({...data, 'id': id});

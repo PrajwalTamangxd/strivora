@@ -2,6 +2,7 @@ class UserModel {
   final String id;
   final String name;
   final String email;
+  final String? photoUrl;
   final int xp;
   final int level;
   final int streak;
@@ -14,6 +15,7 @@ class UserModel {
     required this.id,
     required this.name,
     required this.email,
+    this.photoUrl,
     this.xp = 0,
     this.level = 1,
     this.streak = 0,
@@ -27,6 +29,7 @@ class UserModel {
     'id': id,
     'name': name,
     'email': email,
+    'photoUrl': photoUrl,
     'xp': xp,
     'level': level,
     'streak': streak,
@@ -40,6 +43,7 @@ class UserModel {
     id: map['id'] ?? '',
     name: map['name'] ?? '',
     email: map['email'] ?? '',
+    photoUrl: map['photoUrl'],
     xp: map['xp'] ?? 0,
     level: map['level'] ?? 1,
     streak: map['streak'] ?? 0,

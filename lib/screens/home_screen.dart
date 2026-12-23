@@ -1,11 +1,23 @@
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/palette.dart';
+import '../view/model/user_model.dart';
+import '../viewmodel/user_view_model.dart';
 import 'scan_food_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String? _localPhotoPath;
 
   // ---- Demo data (replace with real data from Firebase later) ----
   static const int _streak = 12;
@@ -26,12 +38,30 @@ class HomeScreen extends StatelessWidget {
     'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid != null) {
+        context.read<UserViewModel>().getUserById(uid);
+      }
+    });
+  }
+
   String get _dateText {
     final n = DateTime.now();
     return '${_weekdays[n.weekday - 1]}, ${n.day} ${_months[n.month - 1]}';
   }
 
   String get _firstName {
+    final vm = context.read<UserViewModel>();
+    if (vm.user != null && vm.user!.name.trim().isNotEmpty) {
+      final name = vm.user!.name.trim().split(' ').first;
+      if (name.isNotEmpty) {
+        return name[0].toUpperCase() + name.substring(1);
+      }
+    }
     final user = FirebaseAuth.instance.currentUser;
     var name = user?.displayName?.trim() ?? '';
     if (name.isEmpty) name = user?.email?.split('@').first ?? '';
@@ -49,6 +79,189 @@ class HomeScreen extends StatelessWidget {
   void _openScan(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ScanFoodScreen()),
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _localPhotoPath = pickedFile.path;
+        });
+
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid != null && mounted) {
+          final vm = context.read<UserViewModel>();
+          final current = vm.user;
+          final updatedUser = UserModel(
+            id: current?.id ?? uid,
+            name: current?.name ?? (_firstName),
+            email: current?.email ?? (FirebaseAuth.instance.currentUser?.email ?? ''),
+            photoUrl: pickedFile.path,
+            xp: current?.xp ?? 0,
+            level: current?.level ?? 1,
+            streak: current?.streak ?? 0,
+            heightCm: current?.heightCm,
+            weightKg: current?.weightKg,
+            calorieGoal: current?.calorieGoal ?? 2200,
+            weeklyGoal: current?.weeklyGoal ?? 5,
+          );
+          await vm.editProfile(uid, updatedUser);
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile picture updated successfully!')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to pick image: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeImage() async {
+    setState(() {
+      _localPhotoPath = null;
+    });
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null && mounted) {
+      final vm = context.read<UserViewModel>();
+      if (vm.user != null) {
+        final updatedUser = UserModel(
+          id: vm.user!.id,
+          name: vm.user!.name,
+          email: vm.user!.email,
+          photoUrl: null,
+          xp: vm.user!.xp,
+          level: vm.user!.level,
+          streak: vm.user!.streak,
+          heightCm: vm.user!.heightCm,
+          weightKg: vm.user!.weightKg,
+          calorieGoal: vm.user!.calorieGoal,
+          weeklyGoal: vm.user!.weeklyGoal,
+        );
+        await vm.editProfile(uid, updatedUser);
+      }
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile picture removed.')),
+      );
+    }
+  }
+
+  void _showImagePickerModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Palette.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        final vm = context.watch<UserViewModel>();
+        final currentPhoto = _localPhotoPath ?? vm.user?.photoUrl;
+        final hasPhoto = currentPhoto != null && currentPhoto.isNotEmpty;
+
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Palette.muted.withAlpha(102),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text('Profile Picture', style: Fonts.display(22)),
+                const SizedBox(height: 4),
+                Text(
+                  'Choose how you would like to set your photo',
+                  style: Fonts.body(12, color: Palette.muted),
+                ),
+                const SizedBox(height: 20),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Palette.limeTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.photo_camera_rounded, color: Palette.lime),
+                  ),
+                  title: Text('Camera', style: Fonts.body(15, weight: FontWeight.w700)),
+                  subtitle: Text('Take a new photo with camera', style: Fonts.body(11, color: Palette.muted)),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Palette.purpleTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.photo_library_rounded, color: Palette.purple),
+                  ),
+                  title: Text('Gallery', style: Fonts.body(15, weight: FontWeight.w700)),
+                  subtitle: Text('Choose an existing photo from gallery', style: Fonts.body(11, color: Palette.muted)),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+                if (hasPhoto) ...[
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Palette.coralTint,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.delete_outline_rounded, color: Palette.coral),
+                    ),
+                    title: Text('Remove Photo', style: Fonts.body(15, color: Palette.coral, weight: FontWeight.w700)),
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      _removeImage();
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -171,6 +384,18 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final vm = context.watch<UserViewModel>();
+    final photoUrl = _localPhotoPath ?? vm.user?.photoUrl ?? FirebaseAuth.instance.currentUser?.photoURL;
+
+    ImageProvider imageProvider = const AssetImage('assets/images/default_pfp.png');
+    if (photoUrl != null && photoUrl.isNotEmpty) {
+      if (photoUrl.startsWith('http')) {
+        imageProvider = NetworkImage(photoUrl);
+      } else {
+        imageProvider = FileImage(File(photoUrl));
+      }
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -201,36 +426,80 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        GestureDetector(
-          onTap: () => _soon(context, 'No new notifications'),
-          child: Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Palette.surface,
-              border: Border.all(color: Palette.border),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Icon(Icons.notifications_none_rounded,
-                    color: Colors.white, size: 22),
-                Positioned(
-                  top: 11,
-                  right: 12,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Palette.coral,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              onTap: () => _showImagePickerModal(context),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
+                      color: Palette.surface,
+                      border: Border.all(color: Palette.lime, width: 2),
+                      image: DecorationImage(
+                        image: imageProvider,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: const BoxDecoration(
+                        color: Palette.lime,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        size: 11,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            GestureDetector(
+              onTap: () => _soon(context, 'No new notifications'),
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.surface,
+                  border: Border.all(color: Palette.border),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded,
+                        color: Colors.white, size: 22),
+                    Positioned(
+                      top: 11,
+                      right: 12,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: Palette.coral,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -251,13 +520,6 @@ class HomeScreen extends StatelessWidget {
             end: Alignment.bottomLeft,
             colors: [Color(0xFF232A25), Color(0xFF0B0D0C)],
           ),
-          // To use a real photo: add assets/images/hero.jpg to the project,
-          // declare it in pubspec.yaml, then uncomment:
-          // image: const DecorationImage(
-          //   image: AssetImage('assets/images/hero.jpg'),
-          //   fit: BoxFit.cover,
-          //   opacity: 0.55,
-          // ),
         ),
         child: Stack(
           children: [

@@ -7,7 +7,7 @@ android {
     namespace = "com.example.strivora"
     compileSdk {
         version = release(37) {
-            minor = 1
+            minorApiLevel = 1
         }
     }
 
