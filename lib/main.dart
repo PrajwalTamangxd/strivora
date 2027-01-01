@@ -1,3 +1,5 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -16,9 +18,17 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  const debugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
 
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? AndroidDebugProvider(
+      debugToken: debugToken.isEmpty ? null : debugToken,
+    )
+        : const AndroidPlayIntegrityProvider(),
+  );
   // Always require login when the app starts.
-  await FirebaseAuth.instance.signOut();
+  // await FirebaseAuth.instance.signOut(); changed by prajwal
 
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(

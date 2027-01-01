@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-
+import 'package:strivora/screens/workout_screen.dart';
 import '../theme/palette.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import 'ai_coach_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -30,8 +31,8 @@ class _MainShellState extends State<MainShell> {
         index: _index,
         children: const [
           HomeScreen(),
-          _ComingSoon(title: 'Workouts', icon: Icons.fitness_center_rounded),
-          _ComingSoon(title: 'AI coach', icon: Icons.auto_awesome_rounded),
+          WorkoutScreen(),
+          AiCoachScreen(),
           _ComingSoon(title: 'Ranking', icon: Icons.emoji_events_rounded),
           ProfileScreen(),
         ],
